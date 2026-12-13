@@ -1,0 +1,102 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="RestaurantHUD.uss" />
+    <ui:VisualElement name="game-shell" class="game-shell">
+        <ui:VisualElement name="topbar" class="topbar">
+            <ui:VisualElement class="brand-lockup">
+                <ui:VisualElement class="brand-icon"><ui:Label text="OL" class="brand-mark" /></ui:VisualElement>
+                <ui:VisualElement>
+                    <ui:Label text="LITTLE OLIVE" class="brand-title" />
+                    <ui:Label text="A RESTAURANT STORY" class="brand-subtitle" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="topbar-right">
+                <ui:VisualElement class="status-chip">
+                    <ui:Label text="DAY" class="chip-label" />
+                    <ui:Label name="day-value" text="01" class="chip-value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="status-chip wallet-chip">
+                    <ui:Label text="✦" class="coin-icon" />
+                    <ui:Label name="wallet-value" text="$240" class="wallet-value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="status-chip">
+                    <ui:Label text="★" class="star-icon" />
+                    <ui:Label name="reputation-value" text="1.0" class="chip-value" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement class="content-layout">
+            <ui:VisualElement name="navigation" class="navigation">
+                <ui:Label text="YOUR WORLD" class="section-caption" />
+                <ui:Button name="nav-restaurant" text="⌂   RESTAURANT" class="nav-button selected" />
+                <ui:Button name="nav-market" text="◈   MARKET" class="nav-button" />
+                <ui:VisualElement class="nav-spacer" />
+                <ui:VisualElement class="guest-progress-card">
+                    <ui:VisualElement class="section-caption">TODAY'S SERVICE</ui:VisualElement>
+                    <ui:Label name="guest-count" text="0 / 5 GUESTS" class="guest-count" />
+                    <ui:VisualElement class="meter-track"><ui:VisualElement name="guest-meter" class="meter-fill" /></ui:VisualElement>
+                    <ui:Label name="guest-caption" text="Your first guests are on their way." class="progress-caption" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="right-rail">
+                <ui:VisualElement class="mission-card">
+                    <ui:VisualElement class="mission-header">
+                        <ui:Label text="TODAY'S LITTLE GOAL" class="section-caption" />
+                        <ui:Label text="✦ BONUS" class="bonus-label" />
+                    </ui:VisualElement>
+                    <ui:Label name="goal-title" text="Serve 3 lovely meals" class="goal-title" />
+                    <ui:Label name="goal-progress-label" text="Make someone’s day. Earn a bonus." class="goal-copy" />
+                    <ui:VisualElement class="meter-track goal-track"><ui:VisualElement name="goal-meter" class="goal-meter-fill" /></ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="mission-card recipe-card">
+                    <ui:VisualElement class="mission-header">
+                        <ui:Label text="ON THE MENU" class="section-caption" />
+                        <ui:Label name="menu-count" text="00 ITEMS" class="bonus-label" />
+                    </ui:VisualElement>
+                    <ui:ScrollView name="recipe-list" class="recipe-list" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="market-card" class="mission-card recipe-card hidden">
+                    <ui:VisualElement class="mission-header">
+                        <ui:Label text="NEIGHBORHOOD MARKET" class="section-caption" />
+                        <ui:Label text="FRESH DAILY" class="bonus-label" />
+                    </ui:VisualElement>
+                    <ui:Label text="Keep your kitchen stocked." class="market-intro" />
+                    <ui:ScrollView name="market-list" class="recipe-list market-list" />
+                    <ui:Button name="decor-button" text="MAKE THE DINING ROOM COZIER · $90" class="upgrade-button" />
+                    <ui:Button name="chef-button" text="WELCOME A SOUS-CHEF · $140" class="upgrade-button" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="action-card">
+                    <ui:Label name="action-title" text="Ready for a lovely day?" class="action-title" />
+                    <ui:Label name="action-description" text="Open the doors and welcome your first guests." class="action-copy" />
+                    <ui:Button name="shift-button" text="OPEN THE RESTAURANT   →" class="action-button" />
+                    <ui:Button name="close-button" text="CLOSE UP FOR TODAY" class="quiet-button hidden" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="bottom-controls" class="bottom-controls">
+            <ui:VisualElement class="movement-hint"><ui:Label text="WASD" class="hint-key" /><ui:Label text="MOVE" class="hint-copy" /><ui:Label text="SHIFT" class="hint-key secondary-key" /><ui:Label text="RUN" class="hint-copy" /></ui:VisualElement>
+            <ui:VisualElement class="interact-prompt">
+                <ui:Label text="E" class="interact-key" />
+                <ui:VisualElement><ui:Label text="YOUR NEXT STEP" class="prompt-caption" /><ui:Label name="interaction-prompt" text="Walk up to a guest to cook their order" class="prompt-text" /></ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="toast" class="toast">
+            <ui:Label name="toast-message" text="" class="toast-message" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="touch-controls" class="touch-controls">
+            <ui:VisualElement name="look-area" class="look-area" />
+            <ui:VisualElement name="move-stick" class="move-stick">
+                <ui:VisualElement name="move-stick-handle" class="move-stick-handle" />
+            </ui:VisualElement>
+            <ui:Button name="mobile-run" text="RUN" class="mobile-run" />
+            <ui:Button name="mobile-interact" text="COOK  ›" class="mobile-interact" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

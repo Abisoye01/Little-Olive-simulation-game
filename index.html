@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17251e">
+  <meta name="description" content="Make a little place of your own. Explore, cook, meet neighbors and build your restaurant story.">
+  <title>Little Olive — Your City, Your Story</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/game.css?v=sparks-layout-20261213">
+</head>
+<body>
+  <main class="game-shell">
+    <canvas id="world" aria-label="Interactive, three-dimensional view of your neighborhood"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="world-grain" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="wordmark" href="#" aria-label="Little Olive home">
+        <span class="wordmark-mark">lo</span>
+        <span><strong>LITTLE OLIVE</strong><small>YOUR CITY · YOUR STORY</small></span>
+      </a>
+      <div class="topbar-center">
+        <span class="location-dot"></span>
+        <span id="location-label">OLIVE STREET</span>
+        <span class="topbar-divider"></span>
+        <span id="day-label">TUESDAY · DAY 01</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="social-open" id="open-social" type="button" aria-label="Find players and messages" title="Neighbors, friends and messages"><span>✦</span><span class="social-open-label">NEIGHBORS</span></button>
+        <button class="profile-chip" data-screen="profile"><span class="profile-avatar">✿</span><span id="player-name-top">NEW OWNER</span><span class="profile-chevron">⌄</span></button>
+      </div>
+    </header>
+    <div class="destination-chip hidden" id="destination-chip" role="status">
+      <span class="destination-icon">↗</span><span class="destination-copy"><small>ON YOUR WAY TO</small><strong id="destination-label">THE KITCHEN</strong></span>
+      <button id="cancel-destination" type="button">CANCEL</button>
+    </div>
+    <button class="phone-toggle" id="phone-toggle" type="button" aria-expanded="false" aria-controls="phone-panel">
+      <span class="phone-icon">▣</span><span>MY PHONE</span><span class="phone-notice hidden" id="phone-notice"></span>
+    </button>
+    <section class="phone-panel hidden" id="phone-panel" aria-label="Neighborhood phone">
+      <div class="phone-header"><span><small>OLIVE STREET</small><strong>YOUR LITTLE PHONE</strong></span><button id="phone-close" type="button" aria-label="Close phone">×</button></div>
+      <div class="phone-welcome"><span class="phone-avatar" id="phone-avatar">N</span><span><strong id="phone-player-name">New Owner</strong><small>YOUR DAY, YOUR WAY</small></span><span class="phone-spark">✦ <b id="phone-cash">1,240</b></span></div>
+      <div class="phone-apps">
+        <button type="button" data-phone-action="map"><span>⌖</span><strong>City map</strong><small>Places & routes</small></button>
+        <button type="button" data-phone-action="restaurant"><span>♨</span><strong>Restaurant</strong><small>Open the kitchen</small></button>
+        <button type="button" data-phone-action="market"><span>◇</span><strong>Market</strong><small>Pantry & style</small></button>
+        <button type="button" data-phone-action="home"><span>⌂</span><strong>My home</strong><small>Make it yours</small></button>
+        <button type="button" data-phone-action="style"><span>◉</span><strong>My style</strong><small>Face & outfits</small></button>
+        <button type="button" data-phone-action="inbox"><span>✉</span><strong>Inbox</strong><small>Friend messages</small></button>
+        <button type="button" data-phone-action="neighbors"><span>✿</span><strong>Neighbors</strong><small>Friends & messages</small></button>
+      </div>
+      <div class="phone-map hidden" id="phone-map">
+        <div class="phone-map-heading"><button id="phone-map-back" type="button">‹ APPS</button><strong>OLIVE STREET MAP</strong></div>
+        <div class="phone-map-art" aria-label="Neighborhood map illustration">
+          <span class="map-road map-road-horizontal"></span><span class="map-road map-road-vertical"></span>
+          <span class="map-block map-block-one"></span><span class="map-block map-block-two"></span>
+          <span class="map-block map-block-three"></span><span class="map-block map-block-four"></span>
+          <span class="map-player-pin"><span>YOU</span></span><span class="map-maple-pin">✦</span>
+        </div>
+        <div class="phone-map-subtitle">CHOOSE A PLACE · FOLLOW YOUR GOLD ROUTE</div>
+        <div class="phone-map-places places-list" id="phone-places-list"></div>
+      </div>
+      <div class="phone-inbox hidden" id="phone-inbox">
+        <div class="phone-inbox-heading"><button id="phone-inbox-back" type="button">‹ APPS</button><strong>YOUR INBOX</strong></div>
+        <div class="phone-inbox-status" id="phone-inbox-status">Your friends' latest notes will appear here.</div>
+        <div class="phone-inbox-list" id="phone-inbox-list"></div>
+        <div class="phone-thread hidden" id="phone-thread">
+          <button class="phone-thread-back" id="phone-thread-back" type="button">‹ ALL FRIENDS</button>
+          <strong class="phone-thread-title" id="phone-thread-title"></strong>
+          <div class="phone-thread-messages" id="phone-thread-messages"></div>
+          <form class="phone-message-compose" id="phone-message-compose">
+            <input id="phone-message-input" maxlength="500" autocomplete="off" placeholder="Write a kind message…" required>
+            <button type="submit" aria-label="Send message">↑</button>
+          </form>
+        </div>
+        <button class="phone-login-link hidden" id="phone-inbox-account" type="button">SIGN IN TO SEE FRIEND MESSAGES</button>
+      </div>
+      <div class="phone-footer"><span class="phone-signal">● ● ●</span><span>TAKE YOUR TIME OUT THERE</span><span>100%</span></div>
+    </section>
+
+    <div class="page-overlay">
+      <aside class="nav-rail" aria-label="Game screens">
+        <span class="rail-caption">YOUR WORLD</span>
+        <button class="nav-button active" data-screen="city"><span class="nav-symbol">⌖</span><span>CITY</span></button>
+        <button class="nav-button" data-screen="restaurant"><span class="nav-symbol">♨</span><span>RESTAURANT</span><span class="nav-alert" id="restaurant-alert"></span></button>
+        <button class="nav-button" data-screen="market"><span class="nav-symbol">◇</span><span>MARKET</span></button>
+        <button class="nav-button" data-screen="home"><span class="nav-symbol">⌂</span><span>MY HOME</span></button>
+        <button class="nav-button" data-screen="profile"><span class="nav-symbol">◉</span><span>PROFILE</span></button>
+        <div class="rail-bottom"><span class="online-indicator"></span><span>MY LITTLE WORLD</span></div>
+      </aside>
+
+      <section class="scene-copy" id="scene-copy" aria-live="polite">
+        <div class="screen-kicker"><span class="kicker-line"></span><span id="screen-kicker">A CITY WITH ROOM FOR YOU</span></div>
+        <h1 id="screen-title">Find your<br><em>own little place.</em></h1>
+        <p id="screen-description">A fresh start on Olive Street. Say hello, find your people, and make something wonderful.</p>
+        <div class="city-actions">
+          <button class="button button-primary" id="primary-action"><span id="primary-action-label">STEP INTO YOUR CITY</span><span class="button-arrow">↗</span></button>
+          <span class="button-hint" id="primary-hint">A little world made for you.</span>
+        </div>
+      </section>
+
+      <aside class="world-panel" id="world-panel" aria-live="polite">
+        <div class="panel-topline"><span id="panel-eyebrow">YOUR LITTLE WORLD</span>        <span class="live-pill"><i></i> YOUR DAY</span></div>
+        <div class="panel-heading-row"><h2 id="panel-title">Today, so far</h2><span class="panel-day" id="panel-day">01</span></div>
+        <div class="quick-stats" id="quick-stats"></div>
+        <div class="panel-separator"></div>
+        <div class="section-heading"><span id="panel-section-title">A LITTLE GOAL</span><span class="gold-text" id="panel-reward">+25 ✦</span></div>
+        <div class="quest-title" id="quest-title">Serve three lovely meals</div>
+        <div class="quest-note" id="quest-note">Good food has a way of bringing people together.</div>
+        <div class="quest-track"><span id="quest-progress"></span></div>
+        <div class="quest-footer"><span id="quest-count">0 of 3</span><span id="quest-status">YOUR NEXT LITTLE WIN</span></div>
+      </aside>
+
+      <section class="interaction-card" id="interaction-card">
+        <span class="interaction-key">E</span>
+        <span class="interaction-text"><small>YOUR NEXT LITTLE STEP</small><strong id="interaction-label">Explore the neighborhood</strong></span>
+        <span class="interaction-tail">↗</span>
+      </section>
+
+      <section class="shift-card hidden" id="shift-card">
+        <div class="shift-card-top"><span class="shift-live"><i></i> SERVICE IS OPEN</span><span class="shift-timer" id="shift-timer">THE LUNCH RUSH</span></div>
+        <h3 id="shift-title">A table full of stories.</h3>
+        <p id="shift-description">Your neighbors are in. Make them feel at home.</p>
+        <div class="orders-list" id="orders-list"></div>
+        <button class="button button-warm shift-close" id="close-shift">CLOSE UP FOR TODAY <span>→</span></button>
+      </section>
+
+      <section class="market-drawer hidden" id="market-drawer">
+        <div class="drawer-header"><div><span class="screen-kicker small-kicker">THE NEIGHBORHOOD MARKET</span><h2>Stock up. Dress up.</h2></div><button class="drawer-close" id="close-market" aria-label="Close market panel">×</button></div>
+        <p class="drawer-copy">Fresh ingredients from local growers, and a few things that feel like you.</p>
+        <div class="market-tabs"><button class="market-tab active" data-market-tab="ingredients">PANTRY</button><button class="market-tab" data-market-tab="wardrobe">CLOTHES</button><button class="market-tab" data-market-tab="shoes">SHOES</button><button class="market-tab" data-market-tab="accessories">ACCESSORIES</button></div>
+        <div class="market-items" id="market-items"></div>
+      </section>
+
+      <section class="home-drawer hidden" id="home-drawer">
+        <div class="drawer-header"><div><span class="screen-kicker small-kicker">A LITTLE PLACE TO CALL YOURS</span><h2>Make yourself at home.</h2></div><button class="drawer-close" id="close-home" aria-label="Close home panel">×</button></div>
+        <p class="drawer-copy">Your first keys come with the neighborhood. Add the things that make it feel like home.</p>
+        <div class="home-preview"><span><strong>A front door with your name on it.</strong><small>A little light · a sunny window · your story starts here</small></span></div>
+        <div class="home-room-label"><span>YOUR LIVING ROOM</span><span id="home-item-count">0 PERSONAL TOUCHES</span></div>
+        <div class="home-items" id="home-items"></div>
+      </section>
+
+      <section class="profile-drawer hidden" id="profile-drawer">
+        <div class="drawer-header"><div><span class="screen-kicker small-kicker">GETTING TO KNOW YOU</span><h2>Your story, your style.</h2></div><button class="drawer-close" id="close-profile" aria-label="Close profile panel">×</button></div>
+        <div class="profile-edit"><div class="large-profile-avatar" id="large-profile-avatar">✿</div><div class="profile-edit-text"><label for="player-name">YOUR NAME</label><input id="player-name" maxlength="20" value="New Owner" autocomplete="nickname"><span>It looks good on the door.</span></div></div>
+        <div class="profile-section-title">PICK YOUR FACE</div><div class="look-options" id="look-options"></div>
+        <div class="appearance-controls">
+          <label>FACE SHAPE<select id="face-shape-select"></select></label>
+          <label>HAIRSTYLE<select id="hair-style-select"></select></label>
+          <label>HAIR COLOR<select id="hair-color-select"></select></label>
+        </div>
+        <div class="closet-count">184 OUTFITS · 80 SHOES · 180 ACCESSORIES</div>
+        <div class="profile-section-title inventory-title">YOUR LITTLE COLLECTION</div><div class="inventory-items" id="inventory-items"></div>
+        <button class="button button-primary profile-save" id="save-profile">THAT'S SO ME <span class="button-arrow">✓</span></button>
+      </section>
+
+      <section class="social-drawer hidden" id="social-drawer" aria-label="Players, friends and messages">
+        <div class="drawer-header">
+          <div><span class="screen-kicker small-kicker">THE NEIGHBORHOOD IS BIGGER TOGETHER</span><h2>Find your people.</h2></div>
+          <button class="drawer-close" id="close-social" type="button" aria-label="Close social panel">×</button>
+        </div>
+        <p class="drawer-copy">Find players by username. Your email stays private. Messages and calls are only for accepted friends.</p>
+        <div class="social-status" id="social-status" role="status" aria-live="polite">
+          Online accounts are not connected yet. Set up the Firebase project to turn on player search, friends and chat.
+        </div>
+        <div class="social-auth" id="social-auth">
+          <div class="social-auth-tabs" role="tablist" aria-label="Account options">
+            <button type="button" class="social-auth-tab active" data-auth-view="signin">SIGN IN</button>
+            <button type="button" class="social-auth-tab" data-auth-view="signup">CREATE ACCOUNT</button>
+          </div>
+          <form id="social-signin-form" class="social-form">
+            <label>Email address<input id="social-signin-email" type="email" autocomplete="email" required maxlength="254"></label>
+            <label>Password<input id="social-signin-password" type="password" autocomplete="current-password" required minlength="8"></label>
+            <button class="button button-primary social-submit" type="submit">SIGN IN SECURELY <span>→</span></button>
+            <button class="text-button" type="button" id="reset-password">Forgot your password?</button>
+          </form>
+          <form id="social-signup-form" class="social-form hidden">
+            <label>Choose a username<input id="social-signup-username" type="text" autocomplete="username" minlength="3" maxlength="18" pattern="[A-Za-z0-9_]+" required placeholder="olive_lover"></label>
+            <small class="field-help">3–18 characters · letters, numbers and underscores</small>
+            <label>Email address<input id="social-signup-email" type="email" autocomplete="email" required maxlength="254"></label>
+            <label>Password<input id="social-signup-password" type="password" autocomplete="new-password" required minlength="8"></label>
+            <label>Age range<select id="social-age-band" required><option value="">Choose one</option><option value="13_15">13–15</option><option value="16_plus">16 or older</option></select></label>
+            <label class="age-confirm"><input id="social-age-confirm" type="checkbox" required><span>I confirm I am 13 or older. My age range is self-reported.</span></label>
+            <button class="button button-primary social-submit" type="submit">CREATE MY ACCOUNT <span>→</span></button>
+            <small class="field-help">Players under 16 can use friend requests and text chat; voice/video is limited to accepted friends who both report 16+.</small>
+            <button class="text-button hidden" type="button" id="profile-signout">SIGN OUT OF THIS ACCOUNT</button>
+          </form>
+        </div>
+        <div class="social-verify hidden" id="social-verify">
+          <span class="verify-icon">✉</span><strong>One quick email check.</strong>
+          <p>Verify your email address to search for players and use social features.</p>
+          <button class="button button-primary" type="button" id="send-verification">SEND VERIFICATION EMAIL</button>
+          <button class="text-button" type="button" id="refresh-verification">I VERIFIED — CHECK AGAIN</button>
+          <button class="text-button hidden" type="button" id="verify-signout">SIGN OUT OF THIS ACCOUNT</button>
+        </div>
+        <div class="social-community hidden" id="social-community">
+          <div class="social-account-row"><span class="social-avatar" id="social-avatar">✿</span><span><strong id="social-username">@new_owner</strong><small id="social-account-email">verified account</small></span><button id="social-signout" type="button" class="text-button">SIGN OUT</button></div>
+          <div class="currency-wallet"><span><small>ONLINE SPARKS</small><strong id="currency-balance">0 ✦</strong></span><small id="currency-status" role="status">Your account balance.</small></div>
+          <p class="currency-help">At the market, online Sparks are used first when there's enough; otherwise local savings are used.</p>
+          <section class="player-currency-transfer">
+            <div class="admin-currency-heading"><span><small>PLAYER GIFTS</small><strong>Send Sparks</strong></span><span class="admin-badge">FRIENDS</span></div>
+            <p>Send any amount from your balance to an accepted friend. Transfers cannot be reversed.</p>
+            <form id="currency-transfer-form">
+              <label for="currency-transfer-username">FRIEND USERNAME<input id="currency-transfer-username" type="text" maxlength="18" pattern="[A-Za-z0-9_]{3,18}" autocomplete="off" placeholder="olive_lover" required></label>
+              <label for="currency-transfer-amount">AMOUNT TO SEND<input id="currency-transfer-amount" type="text" inputmode="numeric" maxlength="16" pattern="[0-9]{1,16}" placeholder="100" required></label>
+              <button class="button button-primary" type="submit">SEND SPARKS <span>→</span></button>
+            </form>
+          </section>
+          <section class="admin-currency hidden" id="admin-currency">
+            <div class="admin-currency-heading"><span><small>OWNER TOOLS</small><strong>Give Sparks</strong></span><span class="admin-badge">SOLE ADMIN</span></div>
+            <p>The username starts as yours. Grant yourself or another player Sparks without using your balance. Each wallet supports up to 9 quadrillion.</p>
+            <form id="admin-currency-form">
+              <label for="admin-currency-username">PLAYER USERNAME<input id="admin-currency-username" type="text" maxlength="18" pattern="[A-Za-z0-9_]{3,18}" autocomplete="off" placeholder="olive_lover" required></label>
+              <label for="admin-currency-amount">AMOUNT TO GIVE<input id="admin-currency-amount" type="text" inputmode="numeric" maxlength="16" pattern="[0-9]{1,16}" placeholder="1000" required></label>
+              <button class="button button-primary" type="submit">GIVE SPARKS <span>→</span></button>
+            </form>
+          </section>
+          <div class="social-tabs" role="tablist" aria-label="Community sections">
+            <button type="button" class="social-tab active" data-social-tab="discover">FIND PEOPLE</button>
+            <button type="button" class="social-tab" data-social-tab="friends">FRIENDS <span id="friend-count">0</span></button>
+            <button type="button" class="social-tab" data-social-tab="messages">MESSAGES</button>
+          </div>
+          <section class="social-view" id="social-view-discover">
+            <h3>Who’s around?</h3>
+            <p class="social-subtitle">Browse players or search by username. Email addresses are never shown.</p>
+            <form class="player-search" id="player-search-form"><span>⌕</span><input id="player-search-input" type="search" maxlength="18" placeholder="Find a username"><button type="submit">SEARCH</button></form>
+            <div class="social-results" id="player-results"><div class="social-empty">Search for a username to meet someone new.</div></div>
+            <div class="discover-heading"><span>NEIGHBORS IN THE COMMUNITY</span><button id="load-neighbors" type="button">SHOW PLAYERS</button></div>
+            <div class="social-results" id="nearby-results"><div class="social-empty">Sign in to browse players who have created profiles.</div></div>
+          </section>
+          <section class="social-view hidden" id="social-view-friends">
+            <h3>Your people</h3><div class="social-section-label">FRIEND REQUESTS</div>
+            <div class="social-results" id="friend-requests"><div class="social-empty">No new requests right now.</div></div>
+            <div class="social-section-label friend-list-label">YOUR FRIENDS</div>
+            <div class="social-results" id="friends-list"><div class="social-empty">Your friend list is just getting started.</div></div>
+          </section>
+          <section class="social-view hidden" id="social-view-messages">
+            <h3>Your conversations</h3>
+            <div class="message-layout">
+              <div class="conversation-list" id="conversation-list"><div class="social-empty">Accept a friend request to start a conversation.</div></div>
+              <div class="conversation" id="conversation">
+                <div class="conversation-placeholder">Choose an accepted friend to say hello.</div>
+                <div class="conversation-messages hidden" id="conversation-messages"></div>
+                <form class="message-compose hidden" id="message-compose"><input id="message-input" maxlength="500" autocomplete="off" placeholder="Write a kind message…" required><button type="submit" aria-label="Send message">↑</button></form>
+                <div class="conversation-actions hidden" id="conversation-actions"><button type="button" id="start-call" class="call-button">◉ CALL</button><button type="button" id="block-player" class="text-button">BLOCK</button><button type="button" id="report-player" class="text-button">REPORT</button></div>
+              </div>
+            </div>
+            <small class="social-safety-note">Be kind. Never share passwords, your address, or private details. Block and report are always available.</small>
+          </section>
+        </div>
+      </section>
+
+      <section class="call-overlay hidden" id="call-overlay" aria-label="Private friend call">
+        <div class="call-window">
+          <div class="call-header"><div><span class="screen-kicker small-kicker">PRIVATE FRIEND CALL</span><h2 id="call-title">Connecting…</h2></div><button class="drawer-close" id="end-call" type="button" aria-label="End call">×</button></div>
+          <div class="call-stage" id="call-stage"><div class="call-waiting">Waiting for your friend to join…</div><video id="remote-video" autoplay playsinline></video><video id="local-video" autoplay muted playsinline></video></div>
+          <div class="call-invite-actions hidden" id="incoming-call-actions"><button class="button button-primary" type="button" id="accept-call">ACCEPT CALL</button><button class="button button-quiet" type="button" id="decline-call">NOT NOW</button></div>
+          <p class="call-safety-note">One-to-one only · calls require an accepted friendship and both players to report an age of 16+.</p>
+          <audio id="remote-audio" autoplay></audio>
+        </div>
+      </section>
+
+      <footer class="bottom-bar">
+        <div class="world-time"><span class="time-sun">☼</span><span><strong>GOLDEN HOUR</strong><small>A lovely day · 13+ · kind play</small></span></div>
+        <div class="walk-guide"><span class="key-cluster"><i>W</i><i>A</i><i>S</i><i>D</i></span><span>TO WALK</span><span class="guide-divider"></span><i class="guide-key">SHIFT</i><span>TO RUN</span><span class="guide-divider"></span><i class="guide-key">MOUSE</i><span>TO LOOK</span></div>
+        <div class="wallet"><span class="wallet-icon">✦</span><span><small>YOUR SAVINGS</small><strong id="wallet-total">1,240</strong></span><button class="wallet-plus" data-screen="market" aria-label="Visit the market">+</button></div>
+      </footer>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <div class="loading-screen" id="loading-screen"><div class="loading-mark">lo</div><div class="loading-title">A little world is getting ready.</div><div class="loading-bar"><span></span></div><div class="loading-caption">MAKING YOUR CITY FEEL LIKE HOME</div></div>
+    </div>
+  </main>
+  <script src="assets/vendor/three.min.js"></script>
+  <script src="assets/game.js?v=sparks-wallet-20261213"></script>
+  <script src="assets/firebase-config.js"></script>
+  <script src="assets/social.js?v=sparks-wallet-migration-20261213"></script>
+</body>
+</html>

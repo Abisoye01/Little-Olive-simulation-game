@@ -1,0 +1,449 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function soleAdmin() {
+      return signedIn() && request.auth.token.email == 'abisoyeshonola@gmail.com';
+    }
+
+    function self(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function friendshipDocId(uidA, uidB) {
+      return uidA < uidB ? uidA + '__' + uidB : uidB + '__' + uidA;
+    }
+
+    function isFriend(uidA, uidB) {
+      return exists(/databases/$(database)/documents/friendships/$(friendshipDocId(uidA, uidB)))
+        && get(/databases/$(database)/documents/friendships/$(friendshipDocId(uidA, uidB))).data.status == 'accepted';
+    }
+
+    function isBlocked(uidA, uidB) {
+      return exists(/databases/$(database)/documents/blocks/$(uidA + '__' + uidB))
+        || exists(/databases/$(database)/documents/blocks/$(uidB + '__' + uidA));
+    }
+
+    function eligibleCall(uidA, uidB) {
+      return isFriend(uidA, uidB)
+        && !isBlocked(uidA, uidB)
+        && get(/databases/$(database)/documents/profiles/$(uidA)).data.ageBand == '16_plus'
+        && get(/databases/$(database)/documents/profiles/$(uidB)).data.ageBand == '16_plus';
+    }
+
+    function safeCurrencyAmount(amount) {
+      return amount is int && amount > 0 && amount <= 9007199254740991;
+    }
+
+    function validWallet(uid) {
+      return request.resource.data.keys().hasOnly([
+          'uid', 'balance', 'updatedAt', 'updatedBy', 'lastOperationId', 'lastOperationType'
+        ])
+        && request.resource.data.keys().hasAll([
+          'uid', 'balance', 'updatedAt', 'updatedBy', 'lastOperationId', 'lastOperationType'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.balance is int
+        && request.resource.data.balance >= 0
+        && request.resource.data.balance <= 9007199254740991
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.lastOperationId is string;
+    }
+
+    function grantWallet(uid) {
+      let grant = getAfter(/databases/$(database)/documents/currencyGrants/$(request.resource.data.lastOperationId)).data;
+      return soleAdmin()
+        && validWallet(uid)
+        && request.resource.data.lastOperationType == 'grant'
+        && grant.adminUid == request.auth.uid
+        && grant.recipientUid == uid
+        && safeCurrencyAmount(grant.amount)
+        && grant.balanceAfter == request.resource.data.balance
+        && request.resource.data.balance is int
+        && request.resource.data.balance <= 9007199254740991;
+    }
+
+    function transferWallet(uid) {
+      let transfer = getAfter(/databases/$(database)/documents/currencyTransfers/$(request.resource.data.lastOperationId)).data;
+      return signedIn()
+        && validWallet(uid)
+        && request.resource.data.lastOperationType == 'transfer'
+        && transfer.fromUid == request.auth.uid
+        && (transfer.fromUid == uid || transfer.toUid == uid)
+        && request.resource.data.balance == (uid == transfer.fromUid
+          ? transfer.fromBalanceAfter
+          : (exists(/databases/$(database)/documents/currencyWallets/$(uid))
+            ? get(/databases/$(database)/documents/currencyWallets/$(uid)).data.balance + transfer.amount
+            : transfer.amount));
+    }
+
+    function purchaseWallet(uid) {
+      let purchase = getAfter(/databases/$(database)/documents/currencyPurchases/$(request.resource.data.lastOperationId)).data;
+      return self(uid)
+        && validWallet(uid)
+        && request.resource.data.lastOperationType == 'purchase'
+        && purchase.uid == uid
+        && purchase.balanceAfter == request.resource.data.balance;
+    }
+
+    function validTransferCreate(transferId) {
+      let transfer = request.resource.data;
+      let senderPath = /databases/$(database)/documents/currencyWallets/$(transfer.fromUid);
+      let recipientPath = /databases/$(database)/documents/currencyWallets/$(transfer.toUid);
+      let senderBefore = get(senderPath).data;
+      let recipientBefore = exists(recipientPath) ? get(recipientPath).data : {'balance': 0};
+      let senderAfter = getAfter(senderPath).data;
+      let recipientAfter = getAfter(recipientPath).data;
+      return signedIn()
+        && transfer.keys().hasOnly([
+          'fromUid', 'toUid', 'fromUsername', 'toUsername', 'toUsernameLower',
+          'amount', 'fromBalanceAfter', 'createdAt'
+        ])
+        && transfer.keys().hasAll([
+          'fromUid', 'toUid', 'fromUsername', 'toUsername', 'toUsernameLower',
+          'amount', 'fromBalanceAfter', 'createdAt'
+        ])
+        && transfer.fromUid == request.auth.uid
+        && transfer.toUid is string
+        && transfer.toUid != transfer.fromUid
+        && transfer.fromUsername is string
+        && transfer.toUsername is string
+        && transfer.toUsernameLower == transfer.toUsername.lower()
+        && get(/databases/$(database)/documents/usernameLookup/$(transfer.toUsernameLower)).data.uid == transfer.toUid
+        && isFriend(transfer.fromUid, transfer.toUid)
+        && !isBlocked(transfer.fromUid, transfer.toUid)
+        && safeCurrencyAmount(transfer.amount)
+        && senderBefore.balance is int
+        && recipientBefore.balance is int
+        && senderBefore.balance >= transfer.amount
+        && transfer.fromBalanceAfter == senderBefore.balance - transfer.amount
+        && senderAfter.balance == transfer.fromBalanceAfter
+        && recipientAfter.balance == recipientBefore.balance + transfer.amount
+        && recipientAfter.balance <= 9007199254740991
+        && senderAfter.lastOperationId == transferId
+        && recipientAfter.lastOperationId == transferId
+        && senderAfter.lastOperationType == 'transfer'
+        && recipientAfter.lastOperationType == 'transfer'
+        && senderAfter.updatedBy == request.auth.uid
+        && recipientAfter.updatedBy == request.auth.uid
+        && senderAfter.updatedAt == request.time
+        && recipientAfter.updatedAt == request.time
+        && transfer.createdAt == request.time;
+    }
+
+    function validPurchaseCreate(purchaseId) {
+      let purchase = request.resource.data;
+      let walletPath = /databases/$(database)/documents/currencyWallets/$(purchase.uid);
+      let walletBefore = get(walletPath).data;
+      let walletAfter = getAfter(walletPath).data;
+      return self(purchase.uid)
+        && purchase.keys().hasOnly(['uid', 'itemId', 'amount', 'balanceAfter', 'createdAt'])
+        && purchase.keys().hasAll(['uid', 'itemId', 'amount', 'balanceAfter', 'createdAt'])
+        && purchase.itemId is string
+        && purchase.itemId.size() > 0
+        && purchase.itemId.size() <= 80
+        && safeCurrencyAmount(purchase.amount)
+        && walletBefore.balance is int
+        && walletBefore.balance >= purchase.amount
+        && purchase.balanceAfter == walletBefore.balance - purchase.amount
+        && walletAfter.balance == purchase.balanceAfter
+        && walletAfter.lastOperationId == purchaseId
+        && walletAfter.lastOperationType == 'purchase'
+        && walletAfter.updatedBy == request.auth.uid
+        && walletAfter.updatedAt == request.time
+        && purchase.createdAt == request.time;
+    }
+
+    match /currencyWallets/{uid} {
+      allow get: if self(uid) || soleAdmin();
+      allow list: if false;
+      allow create: if grantWallet(uid) || transferWallet(uid);
+      allow update: if grantWallet(uid)
+        || transferWallet(uid)
+        || purchaseWallet(uid);
+      allow delete: if false;
+    }
+
+    match /currencyGrants/{grantId} {
+      allow get, list: if soleAdmin();
+      allow create: if soleAdmin()
+        && request.resource.data.keys().hasOnly([
+          'adminUid', 'recipientUid', 'recipientUsername', 'amount', 'balanceAfter', 'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'adminUid', 'recipientUid', 'recipientUsername', 'amount', 'balanceAfter', 'createdAt'
+        ])
+        && request.resource.data.adminUid == request.auth.uid
+        && request.resource.data.recipientUid is string
+        && request.resource.data.recipientUsername is string
+        && safeCurrencyAmount(request.resource.data.amount)
+        && request.resource.data.balanceAfter is int
+        && request.resource.data.balanceAfter <= 9007199254740991
+        && request.resource.data.createdAt == request.time
+        && (!exists(/databases/$(database)/documents/currencyWallets/$(request.resource.data.recipientUid))
+          || (get(/databases/$(database)/documents/currencyWallets/$(request.resource.data.recipientUid)).data.balance is int
+            && request.resource.data.balanceAfter == get(/databases/$(database)/documents/currencyWallets/$(request.resource.data.recipientUid)).data.balance + request.resource.data.amount)
+          || (get(/databases/$(database)/documents/currencyWallets/$(request.resource.data.recipientUid)).data.balance is string
+            && get(/databases/$(database)/documents/currencyWallets/$(request.resource.data.recipientUid)).data.balance.matches('^[0-9]+$')
+            && get(/databases/$(database)/documents/currencyWallets/$(request.resource.data.recipientUid)).data.balance.size() <= 16))
+        && getAfter(/databases/$(database)/documents/currencyWallets/$(request.resource.data.recipientUid)).data.balance == request.resource.data.balanceAfter
+        && getAfter(/databases/$(database)/documents/currencyWallets/$(request.resource.data.recipientUid)).data.lastOperationId == grantId
+        && getAfter(/databases/$(database)/documents/currencyWallets/$(request.resource.data.recipientUid)).data.lastOperationType == 'grant';
+      allow update, delete: if false;
+    }
+
+    match /currencyTransfers/{transferId} {
+      allow get: if signedIn()
+        && (resource.data.fromUid == request.auth.uid
+          || resource.data.toUid == request.auth.uid
+          || soleAdmin());
+      allow list: if false;
+      allow create: if validTransferCreate(transferId);
+      allow update, delete: if false;
+    }
+
+    match /currencyPurchases/{purchaseId} {
+      allow get: if self(resource.data.uid) || soleAdmin();
+      allow list: if false;
+      allow create: if validPurchaseCreate(purchaseId);
+      allow update, delete: if false;
+    }
+
+    match /profiles/{uid} {
+      allow create: if self(uid)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'username', 'usernameLower', 'ageBand', 'ageConfirmed',
+          'online', 'createdAt', 'lastSeenAt'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.username is string
+        && request.resource.data.username.matches('^[A-Za-z0-9_]{3,18}$')
+        && request.resource.data.usernameLower == request.resource.data.username.lower()
+        && request.resource.data.ageBand in ['13_15', '16_plus']
+        && request.resource.data.ageConfirmed == true
+        && request.resource.data.online == false
+        && getAfter(/databases/$(database)/documents/usernameLookup/$(request.resource.data.usernameLower)).data.uid == uid;
+
+      allow get: if self(uid) || (signedIn() && isFriend(request.auth.uid, uid));
+      allow list: if false;
+      allow update: if self(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['online', 'lastSeenAt'])
+        && request.resource.data.online is bool
+        && request.resource.data.lastSeenAt == request.time;
+      allow delete: if false;
+    }
+
+    match /usernameLookup/{usernameLower} {
+      allow get: if signedIn();
+      allow list: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'usernameLower', 'ageBand', 'online'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.username is string
+        && request.resource.data.username.matches('^[A-Za-z0-9_]{3,18}$')
+        && request.resource.data.usernameLower == usernameLower
+        && usernameLower == request.resource.data.username.lower()
+        && request.resource.data.ageBand in ['13_15', '16_plus']
+        && request.resource.data.online == false
+        && getAfter(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.usernameLower == usernameLower;
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['online'])
+        && request.resource.data.online is bool;
+      allow delete: if false;
+    }
+
+    match /friendRequests/{requestId} {
+      allow get: if signedIn()
+        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow list: if signedIn()
+        && resource.data.toUid == request.auth.uid
+        && resource.data.status == 'pending';
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'fromUid', 'toUid', 'fromUsername', 'fromAgeBand', 'status', 'createdAt'
+        ])
+        && requestId == request.auth.uid + '__' + request.resource.data.toUid
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.toUid is string
+        && request.resource.data.toUid != request.auth.uid
+        && request.resource.data.fromUsername == get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.username
+        && request.resource.data.fromAgeBand == get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.ageBand
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/profiles/$(request.resource.data.toUid))
+        && !isBlocked(request.auth.uid, request.resource.data.toUid)
+        && !isFriend(request.auth.uid, request.resource.data.toUid);
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'respondedAt', 'createdAt'])
+        && (
+          (resource.data.toUid == request.auth.uid
+            && resource.data.status == 'pending'
+            && request.resource.data.status in ['accepted', 'declined']
+            && request.resource.data.respondedAt == request.time
+            && (request.resource.data.status == 'declined'
+              || (getAfter(/databases/$(database)/documents/friendships/$(friendshipDocId(resource.data.fromUid, resource.data.toUid))).data.status == 'accepted'
+                && !isBlocked(resource.data.fromUid, resource.data.toUid))))
+          || (resource.data.fromUid == request.auth.uid
+            && resource.data.status == 'declined'
+            && request.resource.data.status == 'pending'
+            && request.resource.data.createdAt == request.time
+            && request.resource.data.respondedAt == null)
+        );
+      allow delete: if signedIn()
+        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid)
+        && getAfter(/databases/$(database)/documents/blocks/$(request.auth.uid + '__' + (resource.data.fromUid == request.auth.uid ? resource.data.toUid : resource.data.fromUid))).data.blockerUid == request.auth.uid;
+    }
+
+    match /friendships/{friendshipId} {
+      allow get: if signedIn()
+        && request.auth.uid in resource.data.memberUids
+        && resource.data.status == 'accepted';
+      allow list: if signedIn()
+        && request.auth.uid in resource.data.memberUids
+        && resource.data.status == 'accepted';
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['memberUids', 'status', 'createdAt'])
+        && request.resource.data.memberUids is list
+        && request.resource.data.memberUids.size() == 2
+        && request.auth.uid in request.resource.data.memberUids
+        && friendshipId == friendshipDocId(request.resource.data.memberUids[0], request.resource.data.memberUids[1])
+        && request.resource.data.status == 'accepted'
+        && getAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.memberUids[0] == request.auth.uid ? request.resource.data.memberUids[1] + '__' + request.auth.uid : request.resource.data.memberUids[0] + '__' + request.auth.uid)).data.status == 'accepted'
+        && !isBlocked(request.resource.data.memberUids[0], request.resource.data.memberUids[1]);
+      allow update: if false;
+      allow delete: if signedIn()
+        && request.auth.uid in resource.data.memberUids
+        && getAfter(/databases/$(database)/documents/blocks/$(request.auth.uid + '__' + (resource.data.memberUids[0] == request.auth.uid ? resource.data.memberUids[1] : resource.data.memberUids[0]))).data.blockerUid == request.auth.uid;
+    }
+
+    match /blocks/{blockId} {
+      allow get: if signedIn()
+        && (resource.data.blockerUid == request.auth.uid || resource.data.targetUid == request.auth.uid);
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['blockerUid', 'targetUid', 'createdAt'])
+        && blockId == request.auth.uid + '__' + request.resource.data.targetUid
+        && request.resource.data.blockerUid == request.auth.uid
+        && request.resource.data.targetUid is string
+        && request.resource.data.targetUid != request.auth.uid
+        && exists(/databases/$(database)/documents/profiles/$(request.resource.data.targetUid));
+      allow update, delete: if false;
+    }
+
+    match /chatRooms/{roomId} {
+      allow get: if signedIn() && (
+        !exists(/databases/$(database)/documents/chatRooms/$(roomId))
+        || (request.auth.uid in resource.data.memberUids
+          && resource.data.memberUids.size() == 2
+          && roomId == friendshipDocId(resource.data.memberUids[0], resource.data.memberUids[1])
+          && isFriend(resource.data.memberUids[0], resource.data.memberUids[1])
+          && !isBlocked(resource.data.memberUids[0], resource.data.memberUids[1]))
+      );
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['memberUids', 'createdAt'])
+        && request.resource.data.memberUids is list
+        && request.resource.data.memberUids.size() == 2
+        && request.auth.uid in request.resource.data.memberUids
+        && roomId == friendshipDocId(request.resource.data.memberUids[0], request.resource.data.memberUids[1])
+        && isFriend(request.resource.data.memberUids[0], request.resource.data.memberUids[1])
+        && !isBlocked(request.resource.data.memberUids[0], request.resource.data.memberUids[1]);
+      allow update, delete: if false;
+
+      match /messages/{messageId} {
+        function canUseRoom() {
+          let room = get(/databases/$(database)/documents/chatRooms/$(roomId)).data;
+          return signedIn()
+            && request.auth.uid in room.memberUids
+            && room.memberUids.size() == 2
+            && isFriend(room.memberUids[0], room.memberUids[1])
+            && !isBlocked(room.memberUids[0], room.memberUids[1]);
+        }
+
+        allow get, list: if canUseRoom();
+        allow create: if canUseRoom()
+          && request.resource.data.keys().hasOnly(['fromUid', 'body', 'sentAt'])
+          && request.resource.data.fromUid == request.auth.uid
+          && request.resource.data.body is string
+          && request.resource.data.body.size() > 0
+          && request.resource.data.body.size() <= 500
+          && request.resource.data.sentAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && reportId == request.auth.uid + '__' + request.resource.data.targetUid
+        && request.resource.data.keys().hasOnly(['reporterUid', 'targetUid', 'reason', 'createdAt'])
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.targetUid is string
+        && request.resource.data.targetUid != request.auth.uid
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() >= 5
+        && request.resource.data.reason.size() <= 500
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
+
+    match /calls/{callId} {
+      allow get: if signedIn() && request.auth.uid in resource.data.memberUids;
+      allow list: if signedIn()
+        && request.auth.uid in resource.data.memberUids
+        && resource.data.calleeUid == request.auth.uid
+        && resource.data.status == 'ringing';
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'callerUid', 'calleeUid', 'callerName', 'calleeName', 'memberUids', 'status', 'createdAt'
+        ])
+        && request.resource.data.callerUid == request.auth.uid
+        && request.resource.data.calleeUid is string
+        && request.resource.data.calleeUid != request.auth.uid
+        && request.resource.data.memberUids is list
+        && request.resource.data.memberUids.size() == 2
+        && request.auth.uid in request.resource.data.memberUids
+        && request.resource.data.calleeUid in request.resource.data.memberUids
+        && request.resource.data.status == 'ringing'
+        && request.resource.data.callerName == get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.username
+        && request.resource.data.calleeName == get(/databases/$(database)/documents/profiles/$(request.resource.data.calleeUid)).data.username
+        && eligibleCall(request.auth.uid, request.resource.data.calleeUid);
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.memberUids
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'acceptedAt', 'endedAt'])
+        && (
+          (request.auth.uid == resource.data.calleeUid
+            && resource.data.status == 'ringing'
+            && request.resource.data.status == 'accepted'
+            && request.resource.data.acceptedAt == request.time
+            && eligibleCall(resource.data.callerUid, resource.data.calleeUid))
+          || (resource.data.status in ['ringing', 'accepted']
+            && request.resource.data.status in ['declined', 'ended']
+            && request.resource.data.endedAt == request.time)
+        );
+      allow delete: if false;
+
+      match /signals/{signalId} {
+        allow get, list: if signedIn()
+          && get(/databases/$(database)/documents/calls/$(callId)).data.status == 'accepted'
+          && request.auth.uid in get(/databases/$(database)/documents/calls/$(callId)).data.memberUids
+          && resource.data.toUid == request.auth.uid;
+        allow create: if signedIn()
+          && get(/databases/$(database)/documents/calls/$(callId)).data.status == 'accepted'
+          && request.auth.uid in get(/databases/$(database)/documents/calls/$(callId)).data.memberUids
+          && request.resource.data.keys().hasOnly(['fromUid', 'toUid', 'type', 'payload', 'createdAt'])
+          && request.resource.data.fromUid == request.auth.uid
+          && request.resource.data.toUid != request.auth.uid
+          && request.resource.data.toUid in get(/databases/$(database)/documents/calls/$(callId)).data.memberUids
+          && request.resource.data.type in ['offer', 'answer', 'candidate']
+          && request.resource.data.payload is map
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+  }
+}

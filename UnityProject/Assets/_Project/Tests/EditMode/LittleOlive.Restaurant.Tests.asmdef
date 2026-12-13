@@ -1,0 +1,21 @@
+{
+  "name": "LittleOlive.Restaurant.Tests",
+  "rootNamespace": "LittleOlive.Restaurant.Tests",
+  "references": [
+    "LittleOlive.Restaurant"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "noEngineReferences": false
+}

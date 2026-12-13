@@ -1,0 +1,223 @@
+.game-shell {
+    flex-grow: 1;
+    color: #F7F1E7;
+    background-color: transparent;
+}
+
+.topbar {
+    height: 74px;
+    padding-left: 32px;
+    padding-right: 32px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    background-color: rgba(17, 26, 23, 0.86);
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(224, 207, 176, 0.17);
+}
+
+.brand-lockup, .topbar-right, .status-chip, .mission-header, .movement-hint, .interact-prompt {
+    flex-direction: row;
+    align-items: center;
+}
+
+.brand-lockup { gap: 12px; }
+.brand-icon {
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    background-color: #D99C65;
+    border-radius: 12px;
+}
+.brand-mark { color: #17362D; font-size: 15px; -unity-font-style: bold; }
+.brand-title { color: #F9F1E5; font-size: 15px; letter-spacing: 2px; -unity-font-style: bold; }
+.brand-subtitle { margin-top: 2px; color: #A8B4A7; font-size: 9px; letter-spacing: 2px; }
+.topbar-right { gap: 10px; }
+.status-chip {
+    min-width: 72px;
+    height: 40px;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 12px;
+    background-color: rgba(255, 253, 245, 0.08);
+    border-width: 1px;
+    border-color: rgba(255, 253, 245, 0.12);
+    border-radius: 10px;
+}
+.wallet-chip { min-width: 112px; background-color: rgba(220, 161, 98, 0.15); border-color: rgba(220, 161, 98, 0.32); }
+.chip-label { color: #A8B4A7; font-size: 9px; letter-spacing: 1.5px; }
+.chip-value, .wallet-value { color: #F9F1E5; font-size: 14px; -unity-font-style: bold; }
+.wallet-value { color: #E8BC7E; }
+.coin-icon { color: #E8BC7E; font-size: 16px; }
+.star-icon { color: #E8BC7E; font-size: 17px; }
+
+.content-layout { flex-grow: 1; flex-direction: row; justify-content: space-between; }
+.navigation {
+    width: 235px;
+    margin: 20px;
+    padding: 18px 14px 14px;
+    background-color: rgba(20, 30, 26, 0.78);
+    border-width: 1px;
+    border-color: rgba(235, 222, 194, 0.12);
+    border-radius: 16px;
+}
+.section-caption { color: #A7B1A2; font-size: 9px; letter-spacing: 1.7px; -unity-font-style: bold; }
+.nav-button {
+    height: 42px;
+    margin-top: 6px;
+    padding-left: 12px;
+    color: #D5D9CE;
+    font-size: 10px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-left;
+    background-color: transparent;
+    border-width: 0;
+    border-radius: 9px;
+}
+.nav-button:hover { color: #F9F1E5; background-color: rgba(255, 255, 255, 0.08); }
+.nav-button.selected { color: #F4D6AE; background-color: rgba(224, 169, 109, 0.16); }
+.nav-spacer { flex-grow: 1; min-height: 80px; }
+.guest-progress-card { padding: 14px; background-color: rgba(247, 241, 231, 0.055); border-radius: 11px; }
+.guest-count { margin-top: 9px; color: #F4D6AE; font-size: 14px; -unity-font-style: bold; }
+.meter-track { height: 4px; margin-top: 11px; overflow: hidden; background-color: rgba(255,255,255,0.12); border-radius: 8px; }
+.meter-fill { width: 0%; height: 4px; background-color: #E1AD75; border-radius: 8px; }
+.progress-caption { margin-top: 9px; color: #B5B9AC; font-size: 10px; white-space: normal; }
+
+.right-rail {
+    width: 315px;
+    align-self: stretch;
+    margin: 20px;
+    gap: 12px;
+}
+.mission-card {
+    padding: 16px 17px;
+    background-color: rgba(20, 30, 26, 0.84);
+    border-width: 1px;
+    border-color: rgba(235, 222, 194, 0.13);
+    border-radius: 14px;
+}
+.mission-header { justify-content: space-between; }
+.bonus-label { color: #E7BD85; font-size: 9px; letter-spacing: 1px; -unity-font-style: bold; }
+.goal-title { margin-top: 12px; color: #F6EFE3; font-size: 16px; -unity-font-style: bold; }
+.goal-copy { margin-top: 3px; color: #B8C0B5; font-size: 10px; white-space: normal; }
+.goal-track { margin-top: 13px; }
+.goal-meter-fill { width: 0%; height: 4px; background-color: #E09F61; border-radius: 8px; }
+.recipe-card { flex-grow: 1; min-height: 115px; padding-bottom: 5px; }
+.recipe-list { flex-grow: 1; margin-top: 9px; background-color: transparent; }
+.recipe-row { min-height: 47px; flex-direction: row; align-items: center; border-bottom-width: 1px; border-bottom-color: rgba(255,255,255,0.075); }
+.recipe-icon { width: 28px; color: #E8BC7E; font-size: 13px; }
+.recipe-name { flex-grow: 1; color: #EAE7DE; font-size: 10px; }
+.recipe-price { color: #E7BD85; font-size: 10px; -unity-font-style: bold; }
+.recipe-stock { width: 43px; margin-left: 6px; color: #A9B2A6; font-size: 9px; -unity-text-align: middle-right; }
+.price-button { min-width: 33px; height: 25px; margin-left: 7px; padding: 0; color: #D6E4D4; font-size: 10px; background-color: rgba(116,156,111,0.18); border-width: 0; border-radius: 7px; }
+.price-button:disabled { color: #81867E; }
+.market-intro { margin-top: 11px; color: #B8C0B5; font-size: 10px; white-space: normal; }
+.market-row { min-height: 48px; flex-direction: row; align-items: center; border-bottom-width: 1px; border-bottom-color: rgba(255,255,255,0.075); }
+.market-name { flex-grow: 1; color: #EAE7DE; font-size: 10px; }
+.market-quantity { width: 40px; margin-right: 7px; color: #A9B2A6; font-size: 9px; -unity-text-align: middle-right; }
+.market-buy-button { min-width: 74px; height: 29px; padding: 0 7px; color: #DFE9D9; font-size: 9px; -unity-font-style: bold; background-color: rgba(116,156,111,0.22); border-width: 1px; border-color: rgba(164,193,154,0.18); border-radius: 7px; }
+.market-buy-button:disabled { color: #858B81; background-color: rgba(255,255,255,0.05); }
+.upgrade-button { height: 33px; margin-top: 8px; color: #E8CA9B; font-size: 9px; -unity-font-style: bold; background-color: rgba(219,162,100,0.12); border-width: 1px; border-color: rgba(219,162,100,0.27); border-radius: 8px; }
+.upgrade-button:disabled { color: #969589; }
+
+.action-card {
+    padding: 16px;
+    background-color: rgba(30, 57, 43, 0.93);
+    border-width: 1px;
+    border-color: rgba(187, 211, 176, 0.28);
+    border-radius: 14px;
+}
+.action-title { color: #F7F1E7; font-size: 16px; -unity-font-style: bold; }
+.action-copy { margin-top: 4px; margin-bottom: 12px; color: #C0CFBF; font-size: 10px; white-space: normal; }
+.action-button {
+    height: 40px;
+    color: #22372B;
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    -unity-font-style: bold;
+    background-color: #E6B981;
+    border-width: 0;
+    border-radius: 9px;
+}
+.action-button:hover { background-color: #F2CEA0; }
+.quiet-button { height: 30px; margin-top: 7px; color: #C7D5C4; font-size: 9px; background-color: transparent; border-width: 0; }
+.hidden { display: none; }
+
+.bottom-controls { position: absolute; left: 276px; right: 354px; bottom: 24px; flex-direction: row; align-items: flex-end; justify-content: space-between; }
+.movement-hint {
+    height: 38px;
+    padding: 0 11px;
+    gap: 7px;
+    background-color: rgba(19, 27, 24, 0.72);
+    border-width: 1px;
+    border-color: rgba(235, 222, 194, 0.13);
+    border-radius: 10px;
+}
+.hint-key { padding: 4px 5px; color: #EAD3B0; font-size: 9px; -unity-font-style: bold; background-color: rgba(255,255,255,0.1); border-radius: 4px; }
+.secondary-key { margin-left: 3px; }
+.hint-copy { color: #BCC4B7; font-size: 8px; letter-spacing: 1px; }
+.interact-prompt {
+    max-width: 300px;
+    gap: 11px;
+    padding: 9px 13px;
+    background-color: rgba(20,30,26,0.88);
+    border-width: 1px;
+    border-color: rgba(235,222,194,0.15);
+    border-radius: 12px;
+}
+.interact-key { width: 30px; height: 30px; padding-top: 6px; color: #26392D; font-size: 13px; -unity-font-style: bold; -unity-text-align: middle-center; background-color: #E8BC7E; border-radius: 8px; }
+.prompt-caption { color: #9CA99A; font-size: 8px; letter-spacing: 1.2px; }
+.prompt-text { margin-top: 3px; color: #F2EEE5; font-size: 10px; white-space: normal; }
+.toast { position: absolute; top: 88px; left: 50%; min-width: 260px; max-width: 420px; padding: 11px 16px; opacity: 0; background-color: rgba(23, 40, 31, 0.96); border-width: 1px; border-color: rgba(216,188,145,0.38); border-radius: 10px; transition-duration: 180ms; }
+.toast.visible { opacity: 1; }
+.toast-message { color: #F5ECDD; font-size: 11px; -unity-text-align: middle-center; }
+
+.touch-controls { display: none; }
+.move-stick { width: 112px; height: 112px; align-items: center; justify-content: center; background-color: rgba(18,30,26,0.4); border-width: 2px; border-color: rgba(255,255,255,0.34); border-radius: 56px; }
+.move-stick-handle { width: 47px; height: 47px; background-color: rgba(240,223,196,0.72); border-radius: 24px; }
+.look-area { flex-grow: 1; }
+.mobile-run,.mobile-interact { height: 46px; color: #23352A; font-size: 10px; -unity-font-style: bold; background-color: #E6B981; border-width: 0; border-radius: 12px; }
+.mobile-interact { color: #F8F1E5; background-color: #355A45; }
+
+.game-shell.tablet .navigation { display: none; }
+.game-shell.tablet .right-rail { width: 280px; margin: 14px; }
+.game-shell.tablet .bottom-controls { left: 20px; right: 310px; }
+
+.game-shell.mobile .topbar { height: 56px; padding-left: 12px; padding-right: 12px; }
+.game-shell.mobile .brand-icon { width: 34px; height: 34px; border-radius: 10px; }
+.game-shell.mobile .brand-lockup { gap: 8px; }
+.game-shell.mobile .brand-title { font-size: 11px; letter-spacing: 1.1px; }
+.game-shell.mobile .brand-subtitle { font-size: 7px; letter-spacing: 1.2px; }
+.game-shell.mobile .topbar-right { gap: 5px; }
+.game-shell.mobile .status-chip { min-width: 47px; height: 33px; padding-left: 7px; padding-right: 7px; gap: 4px; }
+.game-shell.mobile .wallet-chip { min-width: 75px; }
+.game-shell.mobile .wallet-value, .game-shell.mobile .chip-value { font-size: 11px; }
+.game-shell.mobile .chip-label { font-size: 8px; }
+.game-shell.mobile .right-rail { position: absolute; top: 66px; right: 0; bottom: 0; width: 58%; margin: 8px; gap: 7px; }
+.game-shell.mobile .mission-card { padding: 10px; border-radius: 11px; }
+.game-shell.mobile .section-caption { font-size: 8px; }
+.game-shell.mobile .goal-title { margin-top: 7px; font-size: 13px; }
+.game-shell.mobile .goal-copy { font-size: 9px; }
+.game-shell.mobile .recipe-card { max-height: 36%; }
+.game-shell.mobile .recipe-row { min-height: 39px; }
+.game-shell.mobile .recipe-name { font-size: 9px; }
+.game-shell.mobile .recipe-stock { display: none; }
+.game-shell.mobile .recipe-icon { width: 22px; }
+.game-shell.mobile .recipe-price { font-size: 9px; }
+.game-shell.mobile .price-button { min-width: 26px; height: 22px; margin-left: 4px; }
+.game-shell.mobile .action-card { padding: 11px; }
+.game-shell.mobile .action-title { font-size: 12px; }
+.game-shell.mobile .action-copy { font-size: 9px; }
+.game-shell.mobile .action-button { height: 37px; font-size: 9px; }
+.game-shell.mobile .bottom-controls { left: 12px; right: auto; bottom: 14px; }
+.game-shell.mobile .interact-prompt { display: none; }
+.game-shell.mobile .movement-hint { display: none; }
+.game-shell.mobile .touch-controls { position: absolute; left: 12px; right: 12px; bottom: 10px; height: 135px; display: flex; flex-direction: row; align-items: flex-end; justify-content: space-between; }
+.game-shell.mobile .move-stick { width: 105px; height: 105px; flex-shrink: 0; }
+.game-shell.mobile .move-stick-handle { width: 43px; height: 43px; }
+.game-shell.mobile .look-area { position: absolute; top: -65px; left: 135px; right: 0; bottom: 0; }
+.game-shell.mobile .mobile-run { width: 60px; height: 40px; margin-right: 6px; }
+.game-shell.mobile .mobile-interact { width: 84px; height: 44px; margin-left: auto; }
+
+.game-shell.tablet .topbar { height: 62px; padding-left: 16px; padding-right: 16px; }
